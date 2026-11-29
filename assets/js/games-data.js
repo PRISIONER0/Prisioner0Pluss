@@ -61,6 +61,15 @@ const games = [
     // ================================
 
     {
+        title: "Our love is electrifying at work(ARREGLADO)",
+        page: "our-love-is-electrifying-at-work.html",
+        cover: "our-love-is-electrifying-at-work.webp",
+        featured: false,
+        language: "Español/Portuguese",
+        pc: true,
+        android: true,
+    },
+    {
         title: "One nighter",
         page: "one-nighter.html",
         cover: "one-nighter.webp",
@@ -109,15 +118,6 @@ const games = [
         title: "Nuestra casa (completo)",
         page: "nuestra-casa.html",
         cover: "nuestra-casa.webp",
-        featured: false,
-        language: "Español/Portuguese",
-        pc: true,
-        android: true,
-    },
-    {
-        title: "Our love is electrifying at work",
-        page: "our-love-is-electrifying-at-work.html",
-        cover: "our-love-is-electrifying-at-work.webp",
         featured: false,
         language: "Español/Portuguese",
         pc: true,
