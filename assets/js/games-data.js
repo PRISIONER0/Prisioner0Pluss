@@ -61,6 +61,15 @@ const games = [
     // ================================
 
     {
+        title: "Gallagher mansion",
+        page: "gallagher-mansion.html",
+        cover: "gallagher-mansion.webp",
+        featured: false,
+        language: "Español/Portuguese",
+        pc: true,
+        android: true,
+    },
+    {
         title: "Our love is electrifying at work(ARREGLADO)",
         page: "our-love-is-electrifying-at-work.html",
         cover: "our-love-is-electrifying-at-work.webp",
