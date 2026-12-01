@@ -15,7 +15,7 @@ const games = [
         featured: true,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },
     {
         title: "Your affliction lester diaz",
@@ -24,7 +24,7 @@ const games = [
         featured: true,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },
     {
         title: "14 Days With You + dlc NSFW",
@@ -33,7 +33,7 @@ const games = [
         featured: true,
         language: "Español",
         pc: true,
-         : true,
+        android: true,
     },
     {
         title: "Boyfriend to death",
@@ -42,7 +42,7 @@ const games = [
         featured: true,
         language: "Español",
         pc: true,
-         : true,
+        android: true,
     },
 
     {
@@ -52,7 +52,7 @@ const games = [
         featured: true,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },
 
     // ================================
@@ -67,7 +67,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : false,
+        android: false,
     },
     {
         title: "Gallagher mansion",
@@ -76,7 +76,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },
     {
         title: "Our love is electrifying at work(ARREGLADO)",
@@ -85,7 +85,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },
     {
         title: "One nighter",
@@ -94,7 +94,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },
     {
         title: "Convicted hearts",
@@ -103,7 +103,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },
     {
         title: "Stay with me",
@@ -112,7 +112,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },
     {
         title: "Never endream",
@@ -121,7 +121,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },
     {
         title: "Requiems echo",
@@ -130,7 +130,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },
     {
         title: "Nuestra casa (completo)",
@@ -139,7 +139,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },
     {
         title: "Leatherbound",
@@ -148,7 +148,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },
     {
         title: "Undress me",
@@ -157,7 +157,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },
     {
         title: "Sundry heart(DAY 2)",
@@ -166,7 +166,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },    
     {
         title: "Criminally yours mask on",
@@ -175,7 +175,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },
     {
         title: "Criminally yours ring ring",
@@ -184,7 +184,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },
     {
         title: "Criminally yours DLC",
@@ -193,7 +193,7 @@ const games = [
         featured: false,
         language: "Español",
         pc: true,
-         : true,
+        android: true,
     },
     {
         title: "In the ladys embrace",
@@ -202,7 +202,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },
     {
         title: "Comfort and warmth",
@@ -211,7 +211,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     }, 
     {
         title: "Burning red",
@@ -220,7 +220,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },                                                   
     {
         title: "Lunar tears",
@@ -229,7 +229,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },                                                      
     {
         title: "Love money",
@@ -238,7 +238,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },                                               
     {
         title: "The glass coffin",
@@ -247,7 +247,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },                                                                         
     {
         title: "Sweets",
@@ -256,7 +256,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },                               
     {
         title: "Just be patient",
@@ -265,7 +265,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },                            
     {
         title: "Carved in stone",
@@ -274,7 +274,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },                                                 
     {
         title: "Colored gaze",
@@ -283,7 +283,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },             
     {
         title: "Unleashed",
@@ -292,7 +292,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },          
     {
         title: "You and him",
@@ -301,7 +301,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },   
     {
         title: "He stole my panties, so i stole his virginity",
@@ -310,7 +310,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     }, 
     {
         title: "Overtime",
@@ -319,7 +319,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },                       
     {
         title: "Cyber paranoia",
@@ -328,7 +328,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : false,
+        android: false,
     },                         
     {
         title: "Darling darling devious",
@@ -337,7 +337,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },                                 
     {
         title: "Darling darling dead",
@@ -346,7 +346,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },          
     {
         title: "Last missing",
@@ -355,7 +355,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },   
     {
         title: "Hunter hunted",
@@ -364,7 +364,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },
     {
         title: "Bewitching sinners + DLC",
@@ -373,7 +373,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },
     {
         title: "Yours game",
@@ -382,7 +382,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },
     {
         title: "Heart cage DLC patreon",
@@ -391,7 +391,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },
     {
         title: "Heart cage demo",
@@ -400,7 +400,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },
     {
         title: "Binary star hero",
@@ -409,7 +409,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },
     {
         title: "Adopt a boyfriend",
@@ -418,7 +418,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },
     {
         title: "You Kill Me Every Time",
@@ -427,7 +427,7 @@ const games = [
         featured: false,
         language: "Español",
         pc: true,
-         : true,
+        android: true,
     },
     {
         title: "Till death do us part",
@@ -436,7 +436,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },
     {
         title: "Welcome home NSFW",
@@ -445,7 +445,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },
     {
         title: "The price of flesh",
@@ -454,7 +454,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },
     {
         title: "Our life moment 2 especial",
@@ -463,7 +463,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },
     {
         title: "Wh4t 1 W0ulndt d0 (DAVID)",
@@ -472,7 +472,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },
     {
         title: "Your stalker jayce blackwood",
@@ -481,7 +481,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-         : true,
+        android: true,
     },
     {
         title: "Boyfriend to death 2 fresh blood",
@@ -490,7 +490,7 @@ const games = [
         featured: false,
         language: "Español",
         pc: true,
-         : true,
+        android: true,
     },
 
 
