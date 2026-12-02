@@ -40,7 +40,7 @@ const games = [
         page: "boyfriend_to_death.html",
         cover: "boyfriend_to_death.webp",
         featured: true,
-        language: "Español",
+        language: "Español/Portuguese",
         pc: true,
         android: true,
     },
