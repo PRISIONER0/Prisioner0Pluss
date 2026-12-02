@@ -483,15 +483,5 @@ const games = [
         pc: true,
         android: true,
     },
-    {
-        title: "Boyfriend to death 2 fresh blood",
-        page: "boyfriend-to-death2.html",
-        cover: "boyfriend-to-death2.webp",
-        featured: false,
-        language: "Español",
-        pc: true,
-        android: true,
-    },
-
 
 ];
