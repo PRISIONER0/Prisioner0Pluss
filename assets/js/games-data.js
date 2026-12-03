@@ -61,6 +61,15 @@ const games = [
     // ================================
 
     {
+        title: "Where the spotlight lingers",
+        page: "where-the-spotlight-lingers.html",
+        cover: "where-the-spotlight-lingers.webp",
+        featured: false,
+        language: "Español/Portuguese",
+        pc: true,
+        android: false,
+    },
+    {
         title: "Bunny bond",
         page: "bunny-bond.html",
         cover: "bunny-bond.webp",
@@ -68,15 +77,6 @@ const games = [
         language: "Español/Portuguese",
         pc: true,
         android: false,
-    },
-    {
-        title: "Gallagher mansion",
-        page: "gallagher-mansion.html",
-        cover: "gallagher-mansion.webp",
-        featured: false,
-        language: "Español/Portuguese",
-        pc: true,
-        android: true,
     },
     {
         title: "Our love is electrifying at work(ARREGLADO)",
