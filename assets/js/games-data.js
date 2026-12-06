@@ -61,6 +61,15 @@ const games = [
     // ================================
 
     {
+        title: "Sunny day jack",
+        page: "sunny-day-jack.html",
+        cover: "sunny-day-jack.webp",
+        featured: false,
+        language: "Español/Portuguese",
+        pc: true,
+        android: false,
+    },
+    {
         title: "Where the spotlight lingers",
         page: "where-the-spotlight-lingers.html",
         cover: "where-the-spotlight-lingers.webp",
