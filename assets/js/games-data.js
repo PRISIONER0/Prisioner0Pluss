@@ -67,7 +67,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-        android: false,
+        android: true,
     },
     {
         title: "Where the spotlight lingers",
@@ -76,7 +76,7 @@ const games = [
         featured: false,
         language: "Español/Portuguese",
         pc: true,
-        android: false,
+        android: true,
     },
     {
         title: "Bunny bond",
