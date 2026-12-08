@@ -61,6 +61,15 @@ const games = [
     // ================================
 
     {
+        title: "High & low",
+        page: "high&low.html",
+        cover: "high&low.webp",
+        featured: false,
+        language: "Español/Portuguese",
+        pc: true,
+        android: true,
+    },
+    {
         title: "Lay it bare",
         page: "lay-it-bare.html",
         cover: "lay-it-bare.webp",
