@@ -61,6 +61,15 @@ const games = [
     // ================================
 
     {
+        title: "Lay it bare",
+        page: "lay-it-bare.html",
+        cover: "lay-it-bare.webp",
+        featured: false,
+        language: "Español/Portuguese",
+        pc: true,
+        android: true,
+    },
+    {
         title: "Sunny day jack",
         page: "sunny-day-jack.html",
         cover: "sunny-day-jack.webp",
