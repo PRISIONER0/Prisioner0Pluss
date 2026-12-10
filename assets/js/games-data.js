@@ -61,6 +61,15 @@ const games = [
     // ================================
 
     {
+        title: "The traded groom",
+        page: "the-traded-groom.html",
+        cover: "the-traded-groom.webp",
+        featured: false,
+        language: "Español/Portuguese",
+        pc: true,
+        android: false,
+    },
+    {
         title: "High & low",
         page: "high&low.html",
         cover: "high&low.webp",
