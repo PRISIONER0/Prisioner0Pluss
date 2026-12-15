@@ -61,7 +61,16 @@ const games = [
     // ================================
 
     {
-        title: "Eternum",
+        title: "Serenity",
+        page: "serenity.html",
+        cover: "serenity.webp",
+        featured: false,
+        language: "Español/Portuguese",
+        pc: true,
+        android: true,
+    },
+    {
+        title: "Eternum (ACTUALIZADO)",
         page: "eternum.html",
         cover: "eternum.webp",
         featured: false,
