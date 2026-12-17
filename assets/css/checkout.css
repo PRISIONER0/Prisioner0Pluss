@@ -1,0 +1,107 @@
+/* PRISIONER0 — selector de compra compartido. Solo afecta a este diálogo. */
+#pri-checkout-dialog {
+    --pri-accent: #ffd54a;
+    --pri-accent-glow: #ffd54a25;
+    --pri-panel: #15131b;
+    --pri-line: #ffffff20;
+    --pri-muted: #b9b5c5;
+    width: min(720px, calc(100% - 24px));
+    max-width: 720px;
+    max-height: calc(100dvh - 24px);
+    padding: 0;
+    color: #f7f5fc;
+    background: #101016;
+    border: 1px solid #ffffff28;
+    border-radius: 22px;
+    box-shadow: 0 30px 100px #000b;
+    overflow: auto;
+    overscroll-behavior: contain;
+    text-align: left;
+    font: 15px/1.5 Arial, sans-serif;
+    color-scheme: dark;
+}
+#pri-checkout-dialog[data-product="premium"] { --pri-accent: #d277ff; --pri-accent-glow: #d277ff25; }
+#pri-checkout-dialog::backdrop { background: #07070cdb; backdrop-filter: blur(6px); }
+#pri-checkout-dialog *, #pri-checkout-dialog *::before, #pri-checkout-dialog *::after { box-sizing: border-box; }
+#pri-checkout-dialog [hidden] { display: none !important; }
+#pri-checkout-dialog .pri-inner { padding: 26px; }
+#pri-checkout-dialog .pri-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 22px; }
+#pri-checkout-dialog .pri-title { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.2; color: #fff; }
+#pri-checkout-dialog .pri-sub { margin: 6px 0 0; color: var(--pri-muted); font-size: 13px; }
+#pri-checkout-dialog .pri-close { border: 1px solid var(--pri-line); border-radius: 10px; background: #ffffff09; color: #fff; width: 36px; height: 36px; flex: 0 0 auto; font-size: 24px; cursor: pointer; line-height: 1; }
+#pri-checkout-dialog .pri-section { margin: 20px 0 9px; color: #eee; font-size: 14px; font-weight: 700; }
+#pri-checkout-dialog .pri-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+#pri-checkout-dialog .pri-option {
+    width: 100%;
+    min-width: 0;
+    border: 1px solid var(--pri-line);
+    background: var(--pri-panel);
+    border-radius: 13px;
+    color: #fff;
+    padding: 13px;
+    cursor: pointer;
+    text-align: left;
+    font: inherit;
+    transition: background .15s, border-color .15s;
+}
+#pri-checkout-dialog .pri-option:hover { background: #221e2b; border-color: #ffffff60; }
+#pri-checkout-dialog .pri-option[aria-pressed="true"] { border-color: var(--pri-accent); background: var(--pri-accent-glow); box-shadow: inset 0 0 0 1px var(--pri-accent); }
+#pri-checkout-dialog .pri-option strong { display: block; font-size: 15px; font-weight: 700; }
+#pri-checkout-dialog .pri-option small { display: block; color: var(--pri-muted); margin-top: 2px; font-size: 12px; line-height: 1.3; }
+#pri-checkout-dialog .pri-option .pri-icon { font-size: 22px; margin-right: 5px; }
+#pri-checkout-dialog .pri-option .pri-status { display: inline-block; font-size: 11px; color: #9ae7b0; margin-top: 6px; }
+#pri-checkout-dialog .pri-option .pri-status[data-state="soon"] { color: #e9c67a; }
+#pri-checkout-dialog .pri-option .pri-status[data-state="off"] { color: #e7a6a6; }
+#pri-checkout-dialog .pri-panel { border: 1px solid var(--pri-line); border-radius: 14px; background: var(--pri-panel); padding: 16px; margin-top: 18px; }
+#pri-checkout-dialog .pri-panel h3 { margin: 0 0 10px; font-size: 17px; color: #fff; }
+#pri-checkout-dialog .pri-panel p { margin: 8px 0; font-size: 13px; color: var(--pri-muted); }
+#pri-checkout-dialog .pri-methods { display: grid; gap: 8px; }
+#pri-checkout-dialog .pri-methods label { display: flex; align-items: flex-start; gap: 9px; padding: 10px; border: 1px solid var(--pri-line); border-radius: 9px; cursor: pointer; font-size: 13px; }
+#pri-checkout-dialog input[type="radio"], #pri-checkout-dialog input[type="checkbox"] { accent-color: var(--pri-accent); width: 17px; height: 17px; flex: 0 0 17px; margin: 2px 0 0; }
+#pri-checkout-dialog .pri-methods label:has(input:checked) { border-color: var(--pri-accent); background: var(--pri-accent-glow); }
+#pri-checkout-dialog .pri-methods label:has(input:disabled) { opacity: .48; cursor: not-allowed; }
+#pri-checkout-dialog .pri-field { display: flex; flex-direction: column; gap: 5px; margin-top: 11px; font-size: 13px; font-weight: 700; color: #f3eff8; }
+#pri-checkout-dialog .pri-field input:not([type="checkbox"]):not([type="radio"]) {
+    width: 100%; min-width: 0; height: auto; min-height: 43px;
+    background: #0d0c12; color: #fff; border: 1px solid var(--pri-line);
+    border-radius: 9px; padding: 10px 12px; font: 15px/1.25 Arial, sans-serif;
+}
+#pri-checkout-dialog .pri-field input[type="file"] { font-size: 12px !important; }
+#pri-checkout-dialog button:focus-visible, #pri-checkout-dialog a:focus-visible, #pri-checkout-dialog input:focus-visible { outline: 2px solid var(--pri-accent); outline-offset: 3px; }
+#pri-checkout-dialog .pri-note { color: var(--pri-muted); font-size: 12px; margin: 7px 0; line-height: 1.4; }
+#pri-checkout-dialog .pri-total { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; padding-top: 13px; margin-top: 15px; border-top: 1px solid var(--pri-line); }
+#pri-checkout-dialog .pri-total strong { color: var(--pri-accent); font-size: 21px; overflow-wrap: anywhere; }
+#pri-checkout-dialog .pri-consent { display: flex; gap: 9px; align-items: flex-start; font-size: 12px; margin: 15px 0; color: #e8e4ee; }
+#pri-checkout-dialog .pri-submit, #pri-checkout-dialog .pri-discord, #pri-checkout-dialog .pri-copy { display: block; width: 100%; border: 0; border-radius: 10px; padding: 12px; font: bold 14px/1.25 Arial,sans-serif; text-align: center; cursor: pointer; text-decoration: none; }
+#pri-checkout-dialog .pri-submit { color: #15101b; background: var(--pri-accent); margin-top: 10px; }
+#pri-checkout-dialog .pri-submit:disabled { opacity: .55; cursor: not-allowed; }
+#pri-checkout-dialog .pri-discord { color: #fff; background: #303a65; border: 1px solid #7c89d660; margin-top: 10px; }
+#pri-checkout-dialog .pri-copy { color: #f4f2fa; background: #282535; font-size: 12px; }
+#pri-checkout-dialog .pri-message { color: #edc879; font-size: 13px; margin: 12px 0 0; word-break: break-word; }
+#pri-checkout-dialog .pri-message[data-error="true"] { color: #ff9b9b; }
+#pri-checkout-dialog .pri-result { padding: 14px; border: 1px solid #86e1a957; background: #163223; border-radius: 12px; color: #e5ffec; margin-top: 15px; overflow-wrap: anywhere; }
+#pri-checkout-dialog .pri-result p { margin: 7px 0; color: #e5ffec; }
+#pri-checkout-dialog .pri-captcha { min-height: 65px; margin: 12px 0 0; }
+#pri-checkout-dialog .pri-alias { display: flex; gap: 10px; align-items: center; justify-content: space-between; border: 1px dashed var(--pri-line); padding: 10px; border-radius: 9px; margin: 10px 0; overflow-wrap: anywhere; }
+#pri-checkout-dialog .pri-alias button { width: auto; }
+@media(max-width: 520px) {
+    #pri-checkout-dialog { width: calc(100% - 12px); max-height: calc(100dvh - 12px); border-radius: 16px; }
+    #pri-checkout-dialog .pri-inner { padding: 16px; }
+    #pri-checkout-dialog .pri-title { font-size: 21px; }
+    #pri-checkout-dialog .pri-grid { gap: 7px; }
+    #pri-checkout-dialog .pri-option { padding: 10px; }
+    #pri-checkout-dialog .pri-option strong { font-size: 13px; }
+    #pri-checkout-dialog .pri-option small { font-size: 11px; }
+    #pri-checkout-dialog .pri-field input:not([type="checkbox"]):not([type="radio"]) { font-size: 16px; }
+}
+
+/* Banderas visibles también en Windows y pasos del pago PIX. */
+#pri-checkout-dialog .pri-flag { display: inline-block; width: 23px; height: 15px; vertical-align: -2px; position: relative; border-radius: 2px; overflow: hidden; margin-right: 7px; box-shadow: 0 0 0 1px #ffffff33; }
+#pri-checkout-dialog .pri-flag-ar { background: linear-gradient(to bottom,#75aadb 0 33.33%,#fff 33.33% 66.66%,#75aadb 66.66% 100%); }
+#pri-checkout-dialog .pri-flag-ar::after { content: ""; position: absolute; width: 5px; height: 5px; left: 9px; top: 5px; background: #f5b32b; border-radius: 50%; }
+#pri-checkout-dialog .pri-flag-br { background: #009739; }
+#pri-checkout-dialog .pri-flag-br::before { content: ""; position: absolute; inset: 2px 3px; background: #ffdf00; clip-path: polygon(50% 0,100% 50%,50% 100%,0 50%); }
+#pri-checkout-dialog .pri-flag-br::after { content: ""; position: absolute; width: 8px; height: 8px; left: 7.5px; top: 3.5px; border-radius: 50%; background: linear-gradient(15deg,#002776 0 42%,#fff 42% 56%,#002776 56% 100%); }
+#pri-checkout-dialog .pri-step { display: block; width: 100%; margin-top: 13px; padding: 13px 12px; text-align: left; border: 1px solid var(--pri-line); border-radius: 10px; font: 700 14px/1.3 Arial,sans-serif; cursor: pointer; color: #fff; background: #24202c; }
+#pri-checkout-dialog .pri-step[aria-pressed="true"] { border-color: var(--pri-accent); background: var(--pri-accent-glow); }
+#pri-checkout-dialog .pri-preview { margin: 6px 0 12px; padding: 9px 12px; border: 1px solid #f6c75d66; border-radius: 8px; background: #342c17; color: #ffe1a1; font-size: 12px; line-height: 1.4; font-weight: 700; }

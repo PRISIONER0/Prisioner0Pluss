@@ -47,6 +47,8 @@
         gtag('config', 'G-Z73RW5F2N1');
     </script>
 
+    <link rel="stylesheet" href="assets/css/checkout.css">
+
 </head>
 
 <body>
@@ -131,14 +133,13 @@
                         </p>
 
                         <div class="premium-price">
-                            US$4.99 <span>/ 30 días</span>
+                            30 días <span>de acceso</span>
                         </div>
 
                         <a
-                            href="https://ko-fi.com/s/b0872f607f"
+                            href="#"
                             class="premium-buy-button"
-                            target="_blank"
-                            rel="noopener noreferrer">
+                            data-pri-checkout="premium">
 
                             <i class="fa-solid fa-gem"></i>
                             OBTENER PREMIUM
@@ -146,7 +147,7 @@
                         </a>
 
                         <p class="premium-buy-note">
-                            Acceso durante 30 días. Renovación mediante una nueva compra.
+                            Acceso durante 30 días. Compra única o renovación automática según el método elegido.
                         </p>
 
                     </section>
@@ -439,7 +440,12 @@
 
                         <p>
                             Tu membresía PREMIUM tiene una duración
-                            de 30 días desde su activación.
+                            de 30 días desde la emisión del código.
+                            Tenés 2 activaciones y 1 cambio de dispositivo.
+                            Cerrar sesión no recupera usos ni cambios.
+                            Borrar los datos del navegador o formatear tu equipo puede hacerte perder la sesión.
+                            Cada web puede consumir una activación si registra el dispositivo por separado.
+                            Revisá tu correo antes de realizar el pago.
                         </p>
                     </div>
 
@@ -498,11 +504,10 @@
                 </a>
 
 
-                <a href="https://ko-fi.com/prisioner0"
-                   target="_blank"
-                   rel="noopener noreferrer">
+                <a href="#"
+                   data-pri-checkout="premium">
 
-                    <i class="fa-solid fa-heart"></i> Ko-fi
+                    <i class="fa-solid fa-heart"></i> Obtener código
 
                 </a>
 
@@ -572,6 +577,8 @@
     <script src="assets/js/games.js"></script>
     <script src="assets/js/premium.js"></script>
     <script src="assets/js/premium-activation.js"></script>
+
+    <script src="assets/js/checkout.js"></script>
 
 </body>
 

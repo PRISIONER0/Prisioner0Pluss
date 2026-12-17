@@ -43,6 +43,8 @@
   gtag('config', 'G-BNZSMBCJ0D');
 </script>
 
+    <link rel="stylesheet" href="assets/css/checkout.css">
+
 </head>
 
 
@@ -118,7 +120,7 @@
 
 
         <h2>
-            VIP — US$1.99 / MES
+            VIP — 30 DÍAS
         </h2>
 
 
@@ -329,14 +331,13 @@
             </h3>
 
             <a
-                href="https://ko-fi.com/s/5272d30aad"
+                href="#"
                 class="vip-buy-button"
-                target="_blank"
-                rel="noopener noreferrer">
+                data-pri-checkout="vip">
 
                 <i class="fa-solid fa-crown"></i>
 
-                OBTENER VIP — US$1.99
+                OBTENER VIP
 
             </a>
 
@@ -676,8 +677,9 @@
 
             También existe la posibilidad de
             <strong>cambiar un dispositivo</strong>
-            según las condiciones establecidas
-            por el sistema VIP.
+            una sola vez. Cerrar sesión no recupera usos ni cambios.
+            Borrar los datos del navegador o formatear tu equipo puede hacerte perder la sesión.
+            Cada web puede consumir una activación si registra el dispositivo por separado.
 
         </p>
 
@@ -698,7 +700,9 @@
             <strong>30 días</strong>.
 
             Una vez vencido, el acceso VIP
-            deja de estar disponible y tienes que realizar una nueva compra.
+            deja de estar disponible. Si elegiste una suscripción,
+            recibirás un código nuevo cuando se apruebe la renovación.
+            Si elegiste una compra única, deberás realizar otra compra.
 
         </p>
 
@@ -722,9 +726,9 @@
 
                 <p>
 
-                    El código VIP se envía automáticamente
+                    El código VIP se envía después de confirmar el pago
                     al <strong>correo electrónico utilizado
-                    durante la compra en Ko-fi</strong>.
+                    durante la compra</strong>.
 
                 </p>
 
@@ -798,7 +802,7 @@
         </div>
         <div class="footer-nav-links">
             <a href="https://discord.gg/BS7uRGx62m" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-discord"></i> Discord</a>
-            <a href="https://ko-fi.com/prisioner0" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-heart"></i> Ko-fi</a>
+            <a href="#" data-pri-checkout="vip"><i class="fa-solid fa-heart"></i> Obtener código</a>
             <a href="https://www.tiktok.com/@prisioner079" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-tiktok"></i> TikTok</a>
             <a href="https://www.youtube.com/@PRISIONER0-NV" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-youtube"></i> YouTube</a>
         </div>
@@ -826,6 +830,8 @@
 
 <script src="assets/js/vip.js"></script>
 
+
+    <script src="assets/js/checkout.js"></script>
 
 </body>
 
