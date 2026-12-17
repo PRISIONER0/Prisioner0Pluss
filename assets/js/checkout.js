@@ -4,7 +4,7 @@
     const API = "https://prisioner0-payments.javiieergutierrez01.workers.dev";
     const DISCORD = "https://discord.gg/BS7uRGx62m";
     const MAX_RECEIPT = 1048576;
-    let dialog, config, widget, captchaToken = "", loadingCaptcha, previousFocus;
+    let dialog, config, widget, captchaToken = "", loadingCaptcha, previousFocus, captchaGeneration=0;
     const preview = location.protocol === "file:" || ["localhost","127.0.0.1","[::1]"].includes(location.hostname);
     let brStep="qr",brReference="";
     const previewConfig = {ok:true,enabled:true,site_key:null,bank_alias:"prisioner0",methods:{mp:true,transfer_ar:true,pix_br:true,pp_once:true,pp_recurring:true},prices:[
@@ -127,6 +127,8 @@
                         <label class="pri-consent"><input id="pri-accept" type="checkbox" required><span id="pri-consent"></span></label>
                         <p class="pri-note" id="pri-privacy"></p>
                         <div class="pri-captcha" id="pri-captcha"></div>
+                        <p class="pri-note" id="pri-captcha-status" role="status" aria-live="polite" hidden></p>
+                        <button class="pri-copy" type="button" id="pri-captcha-retry" hidden></button>
                         <button type="submit" class="pri-submit" id="pri-submit" disabled></button>
                     </form>
                     <div id="pri-message" class="pri-message" role="status" aria-live="polite" hidden></div>
@@ -148,6 +150,7 @@
         $("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(config.bank_alias);setText("copy",tr().copied);}catch{const range=document.createRange();range.selectNodeContents($("alias"));const sel=getSelection();sel.removeAllRanges();sel.addRange(range);}});
         $("extra").addEventListener("input",()=>{updateTotal();$("accept").checked=false;});
         $("form").addEventListener("submit",submit);
+        $("captcha-retry").addEventListener("click",()=>{if(!busy){resetCaptcha(true);ensureCaptcha();}});
         $("pix-qr").addEventListener("click",()=>setPixStep("qr"));
         $("pix-proof").addEventListener("click",()=>setPixStep("receipt"));
     }
@@ -204,6 +207,7 @@
         $("total-box").hidden=!price();setText("total-label",l.total);
         setText("privacy",l.privacy);setText("consent",manual?l.acceptManual:recurring?l.acceptRecurring:l.acceptOnce);
         $("accept").checked=false;setText("submit",proof?"Enviar comprovante":ar?"Enviar comprobante":manual?l.request:l.submit);updateTotal();clearMessage();
+        setText("captcha-retry",region==="br"?"Tentar novamente":"Reintentar verificación");
         if(!$("form").hidden)ensureCaptcha();
         if(config&&!available(method)&&region!=="latam")showMessage(l.unavailable);
         if(!config)showMessage(l.missing);
@@ -214,31 +218,72 @@
     }
     function clearMessage(){$("message").hidden=true;}
     function showMessage(message,error=false){$("message").hidden=false;$("message").dataset.error=String(error);setText("message",message);}
+    function captchaStatus(message="",retry=false){
+        setText("captcha-status",message);
+        $("captcha-status").hidden=!message;
+        $("captcha-retry").hidden=!retry;
+    }
+    function captchaError(code){
+        captchaToken="";updateTotal();
+        const detail=/^\d{6}$/.test(String(code))?" ("+code+")":"";
+        captchaStatus((region==="br"?"Não foi possível completar a verificação de segurança.":"No se pudo completar la verificación de seguridad.")+detail,true);
+    }
     function resetCaptcha(remove=false){
         captchaToken=preview?"preview-only":"";
-        if(widget!==undefined&&window.turnstile){try{if(remove){window.turnstile.remove(widget);widget=undefined;}else window.turnstile.reset(widget);}catch{widget=undefined;}}
+        if(remove){
+            captchaGeneration++;
+            if(widget!==undefined&&window.turnstile){try{window.turnstile.remove(widget);}catch{}}
+            widget=undefined;
+            if(dialog){$("captcha").replaceChildren();captchaStatus();}
+        }else if(widget!==undefined&&window.turnstile){
+            try{window.turnstile.reset(widget);}catch{resetCaptcha(true);ensureCaptcha();}
+        }else if(dialog?.open){ensureCaptcha();}
         if(dialog)updateTotal();
     }
+    function loadCaptcha(){
+        if(loadingCaptcha)return loadingCaptcha;
+        if(typeof window.turnstile?.render==="function"&&typeof window.turnstile?.reset==="function")return Promise.resolve();
+        loadingCaptcha=new Promise((resolve,reject)=>{
+            const script=document.createElement("script");
+            let settled=false;
+            const finish=(error)=>{
+                if(settled)return;
+                settled=true;clearTimeout(timer);
+                delete window.priCheckoutTurnstileLoaded;
+                if(error){script.remove();reject(error);}else resolve();
+            };
+            const timer=setTimeout(()=>finish(Error("Turnstile timeout")),20000);
+            window.priCheckoutTurnstileLoaded=()=>{
+                if(typeof window.turnstile?.render!=="function")finish(Error("Turnstile API unavailable"));
+                else finish();
+            };
+            script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=priCheckoutTurnstileLoaded&render=explicit";
+            script.async=true;
+            script.onerror=()=>finish(Error("Turnstile script unavailable"));
+            document.head.append(script);
+        }).catch(error=>{loadingCaptcha=null;throw error;});
+        return loadingCaptcha;
+    }
     function ensureCaptcha(){
-        if(preview||widget!==undefined||!config?.site_key||!dialog.open)return;
-        if(!loadingCaptcha){
-            loadingCaptcha=new Promise((resolve,reject)=>{
-                if(window.turnstile?.render){resolve();return;}
-                const script=document.createElement("script");script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";script.async=true;script.defer=true;
-                script.onload=()=>resolve();script.onerror=()=>reject(Error("No se pudo cargar la verificación."));document.head.append(script);
-            }).catch(e=>{loadingCaptcha=null;throw e;});
-        }
-        loadingCaptcha.then(()=>{
-            if(widget!==undefined||!dialog.open||$("form").hidden)return;
-            window.turnstile.ready(()=>{
-                if(widget!==undefined||!dialog.open||$("form").hidden)return;
-                widget=window.turnstile.render($("captcha"),{sitekey:config.site_key,action:"checkout",theme:"dark",size:"flexible",
-                    callback:t=>{captchaToken=t;updateTotal();},
-                    "expired-callback":()=>{captchaToken="";updateTotal();},
-                    "error-callback":()=>{captchaToken="";updateTotal();showMessage(tr().verify,true);}
-                });
+        if(preview||widget!==undefined||!config?.site_key||!dialog.open||$("form").hidden)return;
+        const generation=captchaGeneration;
+        captchaStatus(region==="br"?"Carregando verificação de segurança…":"Cargando verificación de seguridad…");
+        loadCaptcha().then(()=>{
+            if(generation!==captchaGeneration||widget!==undefined||!dialog.open||$("form").hidden)return;
+            const current=()=>generation===captchaGeneration&&dialog.open;
+            widget=window.turnstile.render("#pri-captcha",{sitekey:config.site_key,action:"checkout",theme:"dark",
+                size:$("captcha").clientWidth<300?"compact":"normal",appearance:"always",
+                callback:t=>{if(current()){captchaToken=t;captchaStatus();updateTotal();}},
+                "expired-callback":()=>{if(current()){captchaToken="";updateTotal();captchaStatus(tr().verify,true);}},
+                "error-callback":code=>{if(current())captchaError(code);return true;},
+                "timeout-callback":()=>{if(current())captchaError();}
             });
-        }).catch(()=>showMessage(tr().verify,true));
+            if(!captchaToken&&$("captcha-retry").hidden)captchaStatus(tr().verify);
+            setTimeout(()=>{if(current()&&!captchaToken&&$("captcha-retry").hidden)captchaStatus(tr().verify,true);},10000);
+        }).catch(error=>{
+            console.warn("[PRISIONER0] Turnstile:",error.message);
+            if(generation===captchaGeneration&&dialog.open&&!$("form").hidden)captchaError();
+        });
     }
     async function open(initial){
         if(!dialog)makeDialog();
