@@ -61,6 +61,15 @@ const games = [
     // ================================
 
     {
+        title: "Lazy",
+        page: "lazy.html",
+        cover: "lazy.webp",
+        featured: false,
+        language: "Español/Portuguese",
+        pc: true,
+        android: true,
+    },
+    {
         title: "Serenity",
         page: "serenity.html",
         cover: "serenity.webp",
