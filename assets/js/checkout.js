@@ -7,6 +7,7 @@
     let dialog, config, widget, captchaToken = "", loadingCaptcha, previousFocus, captchaGeneration=0;
     const preview = location.protocol === "file:" || ["localhost","127.0.0.1","[::1]"].includes(location.hostname);
     let brStep="qr",brReference="";
+    let termsDeadline=0,termsTimer,termsScroll=0;
     const previewConfig = {ok:true,enabled:true,site_key:null,bank_alias:"prisioner0",methods:{mp:true,transfer_ar:true,pix_br:true,pp_once:true,pp_recurring:true},prices:[
         {provider:"mercadopago",product:"vip",currency:"ARS",amount_minor:350000,allow_extra:true,recurring_available:true},
         {provider:"mercadopago",product:"premium",currency:"ARS",amount_minor:900000,allow_extra:true,recurring_available:true},
@@ -84,7 +85,7 @@
         dialog=document.createElement("dialog");
         dialog.id="pri-checkout-dialog";dialog.setAttribute("aria-labelledby","pri-title");
         dialog.innerHTML=`
-            <div class="pri-inner">
+            <div class="pri-inner" id="pri-main">
                 <header class="pri-head">
                     <div><h2 class="pri-title" id="pri-title"></h2><p class="pri-sub" id="pri-sub"></p></div>
                     <button type="button" class="pri-close" id="pri-close" aria-label="Cerrar">×</button>
@@ -135,11 +136,25 @@
                     <div id="pri-result" class="pri-result" role="status" hidden></div>
                     <button class="pri-step" type="button" id="pri-pix-proof" hidden>2. Já paguei — enviar comprovante</button>
                 </div>
-            </div>`;
+            </div>
+            <section class="pri-inner" id="pri-terms" hidden>
+                <header class="pri-head">
+                    <div><h2 class="pri-title" id="pri-terms-title" tabindex="-1"></h2><p class="pri-sub" id="pri-terms-sub"></p></div>
+                </header>
+                <div class="pri-panel" style="border-color:var(--pri-accent)">
+                    <ul id="pri-terms-list" style="margin:0;padding-left:20px;font-size:15px;line-height:1.55"></ul>
+                </div>
+                <p class="pri-note" id="pri-terms-count" role="status" aria-live="polite"></p>
+                <label class="pri-consent" style="font-size:14px">
+                    <input id="pri-terms-accept" type="checkbox" disabled><span id="pri-terms-accept-label"></span>
+                </label>
+                <button type="button" class="pri-submit" id="pri-terms-continue" disabled></button>
+                <button type="button" class="pri-copy" id="pri-terms-back" style="margin-top:10px"></button>
+            </section>`;
         document.body.appendChild(dialog);
         $("close").addEventListener("click",()=>{if(!busy)dialog.close();});
-        dialog.addEventListener("cancel",e=>{if(busy)e.preventDefault();});
-        dialog.addEventListener("close",()=>{resetCaptcha(true);previousFocus?.focus();});
+        dialog.addEventListener("cancel",e=>{if(busy){e.preventDefault();return;}if(termsDeadline){e.preventDefault();closeTerms();}});
+        dialog.addEventListener("close",()=>{closeTerms(false);resetCaptcha(true);previousFocus?.focus();});
         dialog.addEventListener("click",e=>{
             if(busy||done)return;
             const p=e.target.closest("[data-pri-plan]"),r=e.target.closest("[data-pri-region]");
@@ -150,6 +165,9 @@
         $("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(config.bank_alias);setText("copy",tr().copied);}catch{const range=document.createRange();range.selectNodeContents($("alias"));const sel=getSelection();sel.removeAllRanges();sel.addRange(range);}});
         $("extra").addEventListener("input",()=>{updateTotal();$("accept").checked=false;});
         $("form").addEventListener("submit",submit);
+        $("terms-back").addEventListener("click",()=>closeTerms());
+        $("terms-accept").addEventListener("change",updateTerms);
+        $("terms-continue").addEventListener("click",confirmTerms);
         $("captcha-retry").addEventListener("click",()=>{if(!busy){resetCaptcha(true);ensureCaptcha();}});
         $("pix-qr").addEventListener("click",()=>setPixStep("qr"));
         $("pix-proof").addEventListener("click",()=>setPixStep("receipt"));
@@ -310,12 +328,90 @@
             for(const el of $("methods").querySelectorAll("input"))el.disabled=false;}
         updateTotal();
     }
-    async function submit(e){
-        e.preventDefault();if(busy||done||!available(method))return;const l=tr(),email=$("email").value.trim(),confirm=$("confirm").value.trim(),p=price(),extra=extraAmount();
+    function termsText(){
+        const name=product==="vip"?"VIP":"PREMIUM";
+        return region==="br" ? {
+            title:"Antes de continuar: regras do código "+name,
+            sub:"Leia com atenção para não perder seu acesso.",
+            items:[
+                "O código é válido por 30 dias a partir da emissão.",
+                "Você tem 2 ativações no total e 1 troca de dispositivo. Cada site pode consumir uma ativação, mesmo no mesmo aparelho.",
+                "Evite sair da conta após ativar o código. Encerrar a sessão não devolve ativações nem libera outra troca.",
+                "Não apague cookies ou dados dos sites, nem reinstale o navegador, formate ou restaure o aparelho. Isso pode apagar sua sessão e consumir uma nova ativação.",
+                "Use sempre o mesmo navegador e perfil. Evite a navegação anônima.",
+                "Não compartilhe seu código. Guarde o e-mail e, se precisar de ajuda, entre em contato pelo Discord."
+            ],
+            accept:"Li, entendi e aceito as condições de uso do código.",
+            wait:n=>"Leia as orientações. Você poderá aceitar em "+n+" s.",
+            ready:"Você já pode aceitar as condições.",
+            next:method==="pix_br"?"Confirmar e continuar":"Continuar para o pagamento",
+            back:"Voltar"
+        } : {
+            title:"Antes de continuar: reglas del código "+name,
+            sub:"Leé con atención para no perder tu acceso.",
+            items:[
+                "El código tiene una duración de 30 días desde su emisión.",
+                "Tenés 2 activaciones en total y 1 cambio de dispositivo. Cada web puede consumir una activación, incluso desde el mismo equipo.",
+                "Evitá cerrar sesión después de activar el código. Cerrar sesión no recupera usos ni habilita otro cambio.",
+                "No borres las cookies ni los datos de las webs, ni reinstales el navegador, formatees o restaures de fábrica el dispositivo. Podés perder la sesión y consumir otra activación.",
+                "Usá siempre el mismo navegador y perfil. Evitá el modo incógnito.",
+                "No compartas tu código. Guardá el correo y, si necesitás ayuda, contactanos por Discord."
+            ],
+            accept:"He leído, entendido y acepto las condiciones de uso del código.",
+            wait:n=>"Leé las indicaciones. Podrás aceptar en "+n+" s.",
+            ready:"Ya podés aceptar las condiciones.",
+            next:method==="transfer_ar"?"Confirmar y continuar":"Continuar al pago",
+            back:"Volver"
+        };
+    }
+    function reviewTerms(){
+        if(termsDeadline||busy||done)return;
+        const l=termsText();
+        termsScroll=dialog.scrollTop;
+        setText("terms-title",l.title);setText("terms-sub",l.sub);
+        const list=$("terms-list");list.replaceChildren();
+        for(const item of l.items){const li=document.createElement("li");li.textContent=item;li.style.marginBottom="9px";list.append(li);}
+        setText("terms-accept-label",l.accept);setText("terms-continue",l.next);setText("terms-back",l.back);
+        $("terms-accept").checked=false;$("terms-accept").disabled=true;$("terms-continue").disabled=true;
+        $("main").hidden=true;$("terms").hidden=false;
+        dialog.setAttribute("aria-labelledby","pri-terms-title");
+        dialog.scrollTop=0;$("terms-title").focus({preventScroll:true});
+        termsDeadline=performance.now()+3000;
+        updateTerms();
+        termsTimer=setInterval(updateTerms,100);
+    }
+    function updateTerms(){
+        if(!termsDeadline)return;
+        const remaining=Math.max(0,Math.ceil((termsDeadline-performance.now())/1000));
+        const l=termsText(),message=remaining?l.wait(remaining):l.ready;
+        if($("terms-count").textContent!==message)setText("terms-count",message);
+        $("terms-accept").disabled=remaining>0;
+        $("terms-continue").disabled=remaining>0||!$("terms-accept").checked;
+        if(!remaining){clearInterval(termsTimer);termsTimer=undefined;}
+    }
+    function closeTerms(focus=true){
+        if(!termsDeadline)return;
+        clearInterval(termsTimer);termsTimer=undefined;termsDeadline=0;
+        $("terms-accept").checked=false;$("terms-accept").disabled=true;$("terms-continue").disabled=true;
+        $("terms").hidden=true;$("main").hidden=false;
+        dialog.setAttribute("aria-labelledby","pri-title");
+        dialog.scrollTop=termsScroll;
+        if(focus)$("submit").focus({preventScroll:true});
+    }
+    function confirmTerms(){
+        if(!termsDeadline||performance.now()<termsDeadline||$("terms-accept").disabled||!$("terms-accept").checked)return;
+        closeTerms(false);
+        submit(null,true);
+    }
+    async function submit(e,termsConfirmed=false){
+        e?.preventDefault();if(busy||done||termsDeadline||!available(method))return;
+        if(termsConfirmed&&!$("form").reportValidity())return;const l=tr(),email=$("email").value.trim(),confirm=$("confirm").value.trim(),p=price(),extra=extraAmount();
         if(email.toLowerCase()!==confirm.toLowerCase()){showMessage(l.verifyMail,true);return;}
         if(!captchaToken){showMessage(l.verify,true);return;}
         const ar=method==="transfer_ar",manual=ar||method==="pix_br",pixProof=method==="pix_br"&&brStep==="receipt",needsReceipt=ar||pixProof,file=$("receipt").files[0];
         if(needsReceipt&&(!file||file.size>MAX_RECEIPT||!["image/png","image/jpeg","application/pdf"].includes(file.type))){showMessage(l.fileError,true);return;}
+        if(!Number.isSafeInteger(extra)||extra<0||!$("accept").checked)return;
+        if(!termsConfirmed){reviewTerms();return;}
         const fingerprint=JSON.stringify([product,method,email,extra,p?.amount_minor,needsReceipt?$("op").value.trim():null,needsReceipt?file?.name:null,needsReceipt?file?.size:null,needsReceipt?file?.lastModified:null,pixProof?$("pix-reference").value.trim():null]);
         if(signature&&signature!==fingerprint)requestId=crypto.randomUUID();
         signature=fingerprint;
