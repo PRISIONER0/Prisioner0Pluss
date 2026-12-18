@@ -1320,7 +1320,7 @@ module.exports = QRCode;
         $("pix-live-state").textContent="Aguardando seu código PIX";
         $("pix-live-info").textContent="PRISIONER0 está preparando seu QR Code. Aguarde aqui; ele aparecerá automaticamente.";
         $("pix-live-error").textContent="";
-        for(const id of ["pix-live-qr","pix-live-copy","pix-live-paid","pix-live-retry","pix-live-finish","pix-live-code","pix-live-timer"])$(id).hidden=true;
+        for(const id of ["pix-live-qr","pix-live-copy","pix-live-paid","pix-live-retry","pix-live-finish","pix-live-code","pix-live-email","pix-live-timer"])$(id).hidden=true;
         pixStop();pixRefresh();pixTick=setInterval(pixCountdown,250);
     }
     function pixReset(){
@@ -1388,6 +1388,7 @@ module.exports = QRCode;
         $("pix-live-finish").hidden=!(state==="cancelled"||state==="expired"||state==="approved"&&!!d.code);
         $("pix-live-code").hidden=!(state==="approved"&&d.code);
         if(d.code)$("pix-live-code").textContent=d.code;
+        $("pix-live-email").hidden = !(state === "approved" && d.code);
         pixCountdown();
     }
     function drawPixQR(canvas,payload){
@@ -1490,6 +1491,9 @@ module.exports = QRCode;
                     <button type="button" class="pri-copy" id="pri-pix-live-paid" hidden>Já fiz o pagamento</button>
                     <button type="button" class="pri-submit" id="pri-pix-live-retry" hidden>Solicitar novo QR Code</button>
                     <div id="pri-pix-live-code" class="pri-pix-code" hidden></div>
+                    <p id="pri-pix-live-email" class="pri-note" hidden>
+                        Seu código também foi enviado ao seu e-mail. Caso o perca, verifique sua caixa de entrada ou spam.
+                    </p>
                     <button type="button" class="pri-copy" id="pri-pix-live-finish" hidden>Voltar ao checkout</button>
                     <p id="pri-pix-live-error" class="pri-message" role="status"></p>
                 </section>
