@@ -26,9 +26,9 @@ const premiumGames = [
         android: true
     },
     {
-        title: "Boyfreno to det2: Fresca Sangre (ARREGLADO PARA TODOS LOS ANDROIDS)",
-        page: "boyfreno-to-det2.html",
-        cover: "boyfreno-to-det2.webp",
+        title: "Our lives de principio end",
+        page: "our-lives-de-principio-end.html",
+        cover: "our-lives-de-principio-end.webp",
 
         language: "Español/Portuguese/English",
 
@@ -39,6 +39,16 @@ const premiumGames = [
         title: "Del plato",
         page: "del-plato.html",
         cover: "del-plato.webp",
+
+        language: "Español/Portuguese/English",
+
+        pc: true,
+        android: true
+    },
+    {
+        title: "Boyfreno to det2: Fresca Sangre (ARREGLADO PARA TODOS LOS ANDROIDS)",
+        page: "boyfreno-to-det2.html",
+        cover: "boyfreno-to-det2.webp",
 
         language: "Español/Portuguese/English",
 
