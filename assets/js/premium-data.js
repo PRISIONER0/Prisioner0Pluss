@@ -26,7 +26,7 @@ const premiumGames = [
         android: true
     },
     {
-        title: "Our lives de principio end",
+        title: "Our lives de principio end (COMPLETO)",
         page: "our-lives-de-principio-end.html",
         cover: "our-lives-de-principio-end.webp",
 
