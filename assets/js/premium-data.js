@@ -55,6 +55,15 @@ const premiumGames = [
         pc: true,
         android: true
     },
-    
+    {
+        title: "Telluricend (COMPLETO)",
+        page: "telluricend.html",
+        cover: "telluricend.webp",
+
+        language: "Español/Portuguese/English",
+
+        pc: true,
+        android: true
+    },
 
 ];
