@@ -65,5 +65,14 @@ const premiumGames = [
         pc: true,
         android: true
     },
+    {
+        title: "Teach petal",
+        page: "teach-petal.html",
+        cover: "teach-petal.webp",
 
+        language: "Español/Portuguese/English",
+
+        pc: true,
+        android: true
+    },
 ];
