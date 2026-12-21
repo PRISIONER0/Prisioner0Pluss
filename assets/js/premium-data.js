@@ -66,7 +66,7 @@ const premiumGames = [
         android: true
     },
     {
-        title: "Teach petal",
+        title: "Teach petal (COMPLETO)",
         page: "teach-petal.html",
         cover: "teach-petal.webp",
 
