@@ -1307,6 +1307,122 @@ module.exports = QRCode;
     // Estado del pedido PIX protegido por un token distinto de su referencia pública.
     let pixOrder=null,pixPoll=0,pixTick=0,pixBusy=false,pixEpoch=0,pixCurrent=null,pixClock=0,pixLocalClock=0;
     const PIX_STORAGE="pri-pix-active-v1";
+    let pixEmail=null;
+    function needsPixEmail(){return method==="pix_br"&&config?.pix?.email_required!==false;}
+    function verifiedPixEmail(){return !!(pixEmail?.verified&&pixEmail.email===$("email").value.trim().toLowerCase()&&Date.now()<pixEmail.expires_ms);}
+    function updatePixEmail(){
+        const enabled=needsPixEmail(),verified=enabled&&verifiedPixEmail(),email=$("email").value.trim().toLowerCase(),sent=enabled&&pixEmail?.email===email&&Date.now()<pixEmail.expires_ms;
+        $("confirm-box").hidden=enabled;$("confirm").disabled=enabled;$("confirm").required=!enabled;
+        $("pix-email-box").hidden=!enabled;
+        $("pix-email-send").disabled=busy||!captchaToken||verified||!email||!$("email").validity.valid;
+        $("pix-email-send").textContent=verified?"E-mail verificado":sent?"Reenviar código":"Enviar código por e-mail";
+        $("pix-email-code-box").hidden=!sent||verified;
+        $("pix-email-code").disabled=!sent||verified||busy;
+        $("pix-email-verify").disabled=busy||!sent||verified||!/^\d{6}$/.test($("pix-email-code").value.trim());
+        $("pix-email-verify").hidden=!sent||verified;
+        if(verified)setText("pix-email-status","E-mail verificado. Solicite seu QR Code PIX.");
+        else if(!sent)setText("pix-email-status","");
+    }
+    async function pixEmailAction(action){
+        if(busy||!needsPixEmail())return;
+        const email=$("email").value.trim().toLowerCase();
+        if(!$("email").reportValidity())return;
+        if(action==="send"&&!captchaToken){showMessage("Conclua a verificação de segurança.",true);return;}
+        if(action==="verify"&&(!pixEmail||pixEmail.email!==email||!/^\d{6}$/.test($("pix-email-code").value.trim())))return;
+        const code=$("pix-email-code").value.trim(),token=action==="send"?pixRandom():pixEmail.token;
+        freeze(true);clearMessage();
+        try{
+            let data;
+            if(preview){data=action==="send"?{ok:true,id:crypto.randomUUID(),expires_ms:Date.now()+600000}:{ok:true,verified:code==="123456"};}
+            else{
+                const response=await fetch(API+"/checkout/pix-email-"+action,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(action==="send"?{email,token,stage:brStep,turnstile_token:captchaToken}:{email,token,id:pixEmail.id,code}),signal:AbortSignal.timeout(18000)});
+                data=await response.json();if(!response.ok||!data.ok)throw Error(data.error||"Não foi possível verificar o e-mail.");
+            }
+            if(action==="send"){
+                pixEmail={email,token,id:data.id,expires_ms:data.expires_ms,verified:false};$("pix-email-code").value="";
+                setText("pix-email-status",preview?"Simulação: use 123456.":"Código enviado! Confira sua caixa de entrada e spam.");
+            }else{
+                if(!data.verified)throw Error("Código incorreto.");
+                pixEmail.verified=true;setText("pix-email-status","E-mail verificado. Solicite seu QR Code PIX.");
+            }
+        }catch(e){showMessage(e.message||"Tente novamente.",true);}
+        finally{freeze(false);if(action==="send")resetCaptcha();updateTotal();}
+    }
+    const ORDER_STORAGE="pri-checkout-orders-v1";
+    let orderAccess=null,orderTimer=0,orderEpoch=0;
+    function orderRecords(){try{return JSON.parse(sessionStorage.getItem(ORDER_STORAGE))||{};}catch{return {};}}
+    function saveOrder(record){
+        if(preview)return;
+        const records=orderRecords();
+        for(const [id,r] of Object.entries(records))if(!r||Date.now()-r.created>7*86400000)delete records[id];
+        records[record.request_id]=record;
+        sessionStorage.setItem(ORDER_STORAGE,JSON.stringify(records));
+    }
+    function readOrder(id){
+        const r=orderRecords()[id];
+        return r&&r.request_id===id&&/^[a-f0-9-]{36}$/.test(id)&&/^[a-f0-9]{64}$/.test(r.token)&&["vip","premium"].includes(r.product)&&Date.now()-r.created<7*86400000?r:null;
+    }
+    function orderStop(){clearTimeout(orderTimer);orderTimer=0;orderEpoch++;}
+    function orderLang(){return orderAccess?.method==="pix_br"||String(document.documentElement.lang||"").toLowerCase().startsWith("pt")?"pt":"es";}
+    function orderShow(record){
+        if(!dialog)makeDialog();
+        orderStop();pixStop();orderAccess=record;
+        product=record.product;method=record.method;done=true;dialog.dataset.product=product;
+        const pt=orderLang()==="pt";dialog.lang=pt?"pt-BR":"es";
+        previousFocus=document.activeElement;
+        for(const id of ["plan-label","plans","region-label","regions","details","pix-live"])$(id).hidden=true;
+        $("order-live").hidden=false;
+        setText("title",(pt?"Pagamento — ":"Pago — ")+product.toUpperCase());
+        setText("sub",pt?"Acesso por 30 dias":"Acceso por 30 días");
+        setText("order-ref",(pt?"Pedido: ":"Pedido: ")+(record.reference||record.request_id));
+        setText("order-state",pt?"Verificando pagamento":"Verificando pago");
+        setText("order-info",pt?"Não pague novamente. Aguarde a confirmação.":"No vuelvas a pagar. Esperá la confirmación.");
+        setText("order-copy",pt?"Copiar código":"Copiar código");
+        setText("order-finish",pt?"Voltar ao catálogo":"Volver al catálogo");
+        $("order-code").hidden=true;$("order-copy").hidden=true;$("order-finish").hidden=true;
+        $("order-error").textContent="";
+        if(!dialog.open)dialog.showModal();
+        orderPoll();
+    }
+    async function orderPoll(){
+        if(!dialog.open||!orderAccess)return;
+        const epoch=orderEpoch,record=orderAccess,pt=orderLang()==="pt";
+        let again=true;
+        try{
+            const r=await fetch(API+"/checkout/status",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({request_id:record.request_id,token:record.token}),cache:"no-store",signal:AbortSignal.timeout(12000)});
+            const d=await r.json();
+            if(epoch!==orderEpoch||!dialog.open)return;
+            if(!r.ok||!d.ok){
+                if(r.status===404){setText("order-error",pt?"Não foi possível recuperar este pedido. Confira seu e-mail ou fale com o suporte.":"No se pudo recuperar este pedido. Revisá tu correo o contactá a soporte.");$("order-finish").hidden=false;again=false;return;}
+                throw Error("retry");
+            }
+            $("order-error").textContent="";
+            if(d.state==="approved"&&d.code){
+                setText("order-state",pt?"Pagamento confirmado!":"¡Pago confirmado!");
+                setText("order-info",d.email_sent?(pt?"O código também foi enviado ao seu e-mail. Guarde-o.":"También enviamos tu código por correo electrónico. Guardalo."):(pt?"Seu código está disponível. O envio por e-mail ainda está pendente.":"Tu código ya está disponible. El envío por correo todavía está pendiente."));
+                setText("order-code",d.code);$("order-code").hidden=false;$("order-copy").hidden=false;$("order-finish").hidden=false;
+                // Sigue comprobando el correo mientras el comprador ve el código.
+                again=!d.email_sent;
+            }else if(d.state==="review"||d.state==="rejected"){
+                setText("order-state",pt?"Pedido em revisão":"Pedido en revisión");
+                setText("order-info",pt?"Não faça outro pagamento. Fale com o suporte se já pagou.":"No realices otro pago. Si ya pagaste, contactá a soporte.");
+                $("order-code").hidden=true;$("order-copy").hidden=true;$("order-finish").hidden=false;again=false;
+            }else{
+                setText("order-state",d.state==="approved_pending"?(pt?"Pagamento aprovado, preparando código":"Pago aprobado, preparando código"):(pt?"Aguardando confirmação":"Esperando confirmación del pago"));
+                setText("order-info",pt?"Seu código aparecerá automaticamente após a confirmação. Não pague novamente.":"Tu código aparecerá automáticamente cuando se confirme el pago. No vuelvas a pagar.");
+                $("order-code").hidden=true;$("order-copy").hidden=true;
+            }
+        }catch(e){
+            if(epoch===orderEpoch)$("order-error").textContent=pt?"Reconectando…":"Reconectando…";
+        }finally{
+            if(again&&epoch===orderEpoch&&dialog.open)orderTimer=setTimeout(orderPoll,5000);
+        }
+    }
+    function orderFinish(){
+        // Se conserva la credencial en esta pestaña para poder volver al resultado mediante el retorno.
+        orderStop();orderAccess=null;$("order-live").hidden=true;dialog.close();
+        const u=new URL(location.href);if(u.searchParams.has("pri-order")){u.searchParams.delete("pri-order");history.replaceState(null,"",u.pathname+u.search+u.hash);}
+    }
     function pixRandom(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,"0")).join("");}
     function pixSave(){if(preview)return;try{if(pixOrder)sessionStorage.setItem(PIX_STORAGE,JSON.stringify(pixOrder));else sessionStorage.removeItem(PIX_STORAGE);}catch{}}
     function pixLoad(){try{const p=JSON.parse(sessionStorage.getItem(PIX_STORAGE));return p&&/^[a-f0-9]{64}$/.test(p.token)&&/^[a-f0-9-]{36}$/.test(p.request_id)&&["vip","premium"].includes(p.product)&&(!p.reference||p.reference==="PRI-MAN-"+p.request_id)?p:null;}catch{return null;}}
@@ -1320,7 +1436,7 @@ module.exports = QRCode;
         $("pix-live-state").textContent="Aguardando seu código PIX";
         $("pix-live-info").textContent="PRISIONER0 está preparando seu QR Code. Aguarde aqui; ele aparecerá automaticamente.";
         $("pix-live-error").textContent="";
-        for(const id of ["pix-live-qr","pix-live-copy","pix-live-paid","pix-live-retry","pix-live-finish","pix-live-code","pix-live-email","pix-live-timer"])$(id).hidden=true;
+        for(const id of ["pix-live-qr","pix-live-copy","pix-live-paid","pix-live-retry","pix-live-finish","pix-live-code","pix-code-copy","pix-live-timer"])$(id).hidden=true;
         pixStop();pixRefresh();pixTick=setInterval(pixCountdown,250);
     }
     function pixReset(){
@@ -1376,7 +1492,7 @@ module.exports = QRCode;
             cancelled:["Pedido cancelado","A solicitação foi encerrada. Volte ao checkout para tentar novamente."],
             approved:["Pagamento confirmado","Seu acesso foi aprovado. Confira seu e-mail. O código aparece aqui assim que a entrega for registrada."]};
         const t=texts[state]||["Consultando pedido","Aguarde."];
-        setText("pix-live-state",t[0]);setText("pix-live-info",t[1]);
+        setText("pix-live-state",t[0]);setText("pix-live-info",d.warning?"Pagamento não localizado. Se continuar informando pagamentos que não realizou, seu IP será bloqueado. Se você realmente pagou, fale com o suporte e envie o comprovante.":state==="approved"&&d.code?(d.email_sent?"Seu acesso está pronto. O código também foi enviado ao seu e-mail.":"Seu código está disponível aqui. O envio por e-mail ainda está pendente."):t[1]);
         const showQR=state==="qr"&&!!d.payload&&d.expires_ms>d.server_ms;
         $("pix-live-qr").hidden=!showQR;$("pix-live-copy").hidden=!showQR;
         if(showQR&&$("pix-live-qr").dataset.payload!==d.payload){
@@ -1387,8 +1503,8 @@ module.exports = QRCode;
         $("pix-live-retry").hidden=state!=="expired";
         $("pix-live-finish").hidden=!(state==="cancelled"||state==="expired"||state==="approved"&&!!d.code);
         $("pix-live-code").hidden=!(state==="approved"&&d.code);
+        $("pix-code-copy").hidden=!(state==="approved"&&d.code);
         if(d.code)$("pix-live-code").textContent=d.code;
-        $("pix-live-email").hidden = !(state === "approved" && d.code);
         pixCountdown();
     }
     function drawPixQR(canvas,payload){
@@ -1457,12 +1573,18 @@ module.exports = QRCode;
                     </div>
                     <button class="pri-copy" type="button" id="pri-go-intl" hidden></button>
                     <a class="pri-discord" id="pri-discord" href="https://discord.gg/BS7uRGx62m" target="_blank" rel="noopener noreferrer" hidden></a>
-                    <button class="pri-step" type="button" id="pri-pix-qr" hidden>1. Solicitar QR Code PIX</button>
+                    <button class="pri-step" type="button" id="pri-pix-qr" hidden>1. Verificar e-mail e solicitar QR Code PIX</button>
                     <form id="pri-form" hidden>
                         <label class="pri-field" id="pri-pix-ref-box" hidden><span>Número do pedido (se solicitou o QR pelo formulário)</span><input id="pri-pix-reference" type="text" maxlength="44" placeholder="PRI-MAN-..." autocomplete="off"></label>
                         <label class="pri-field"><span id="pri-email-label"></span><input id="pri-email" type="email" maxlength="254" autocomplete="email" required placeholder="correo@ejemplo.com"></label>
-                        <label class="pri-field"><span id="pri-confirm-label"></span><input id="pri-confirm" type="email" maxlength="254" autocomplete="off" required placeholder="correo@ejemplo.com"></label>
+                        <label class="pri-field" id="pri-confirm-box"><span id="pri-confirm-label"></span><input id="pri-confirm" type="email" maxlength="254" autocomplete="off" required placeholder="correo@ejemplo.com"></label>
                         <p class="pri-note" id="pri-email-note"></p>
+                        <div id="pri-pix-email-box" hidden>
+                            <button class="pri-copy" type="button" id="pri-pix-email-send">Enviar código por e-mail</button>
+                            <label class="pri-field" id="pri-pix-email-code-box" hidden><span>Código de 6 dígitos</span><input id="pri-pix-email-code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000"></label>
+                            <button class="pri-copy" type="button" id="pri-pix-email-verify" hidden>Verificar e-mail</button>
+                            <p class="pri-note" role="status" aria-live="polite" id="pri-pix-email-status"></p>
+                        </div>
                         <label class="pri-field" id="pri-extra-box" hidden><span id="pri-extra-label"></span><input id="pri-extra" type="text" inputmode="decimal" maxlength="10" placeholder="0"></label>
                         <div id="pri-receipt-box" hidden>
                             <label class="pri-field"><span id="pri-op-label"></span><input id="pri-op" type="text" maxlength="120" autocomplete="off"></label>
@@ -1491,11 +1613,18 @@ module.exports = QRCode;
                     <button type="button" class="pri-copy" id="pri-pix-live-paid" hidden>Já fiz o pagamento</button>
                     <button type="button" class="pri-submit" id="pri-pix-live-retry" hidden>Solicitar novo QR Code</button>
                     <div id="pri-pix-live-code" class="pri-pix-code" hidden></div>
-                    <p id="pri-pix-live-email" class="pri-note" hidden>
-                        Seu código também foi enviado ao seu e-mail. Caso o perca, verifique sua caixa de entrada ou spam.
-                    </p>
+                    <button type="button" class="pri-copy" id="pri-pix-code-copy" hidden>Copiar código de acesso</button>
                     <button type="button" class="pri-copy" id="pri-pix-live-finish" hidden>Voltar ao checkout</button>
                     <p id="pri-pix-live-error" class="pri-message" role="status"></p>
+                </section>
+                <section class="pri-pix-live" id="pri-order-live" hidden>
+                    <p class="pri-note" id="pri-order-ref"></p>
+                    <h3 id="pri-order-state" aria-live="polite"></h3>
+                    <p id="pri-order-info"></p>
+                    <div id="pri-order-code" class="pri-pix-code" hidden></div>
+                    <button type="button" class="pri-submit" id="pri-order-copy" hidden>Copiar código</button>
+                    <button type="button" class="pri-copy" id="pri-order-finish" hidden>Volver al catálogo</button>
+                    <p id="pri-order-error" class="pri-message" role="status"></p>
                 </section>
             </div>
             <section class="pri-inner" id="pri-terms" hidden>
@@ -1515,7 +1644,9 @@ module.exports = QRCode;
         document.body.appendChild(dialog);
         $("close").addEventListener("click",()=>{if(!busy)dialog.close();});
         dialog.addEventListener("cancel",e=>{if(busy){e.preventDefault();return;}if(termsDeadline){e.preventDefault();closeTerms();}});
-        dialog.addEventListener("close",()=>{pixStop();closeTerms(false);resetCaptcha(true);previousFocus?.focus();});
+        dialog.addEventListener("close",()=>{orderStop();pixStop();closeTerms(false);resetCaptcha(true);previousFocus?.focus();});
+        $("order-copy").addEventListener("click",async()=>{const v=$("order-code");try{await navigator.clipboard.writeText(v.textContent);setText("order-copy","Código copiado!");}catch{const range=document.createRange();range.selectNodeContents(v);const sel=getSelection();sel.removeAllRanges();sel.addRange(range);}});
+        $("order-finish").addEventListener("click",orderFinish);
         dialog.addEventListener("click",e=>{
             if(busy||done)return;
             const p=e.target.closest("[data-pri-plan]"),r=e.target.closest("[data-pri-region]");
@@ -1526,6 +1657,10 @@ module.exports = QRCode;
         $("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(config.bank_alias);setText("copy",tr().copied);}catch{const range=document.createRange();range.selectNodeContents($("alias"));const sel=getSelection();sel.removeAllRanges();sel.addRange(range);}});
         $("extra").addEventListener("input",()=>{updateTotal();$("accept").checked=false;});
         $("form").addEventListener("submit",submit);
+        $("email").addEventListener("input",()=>{if(pixEmail&&pixEmail.email!==$("email").value.trim().toLowerCase()){pixEmail=null;$("pix-email-code").value="";}updateTotal();});
+        $("pix-email-code").addEventListener("input",()=>{$("pix-email-code").value=$("pix-email-code").value.replace(/[^0-9]/g,"");updateTotal();});
+        $("pix-email-send").addEventListener("click",()=>pixEmailAction("send"));
+        $("pix-email-verify").addEventListener("click",()=>pixEmailAction("verify"));
         $("terms-back").addEventListener("click",()=>closeTerms());
         $("terms-accept").addEventListener("change",updateTerms);
         $("terms-continue").addEventListener("click",confirmTerms);
@@ -1535,7 +1670,8 @@ module.exports = QRCode;
             try{await navigator.clipboard.writeText(pixCurrent.payload);setText("pix-live-copy","Código copiado!");}
             catch{const field=document.createElement("textarea");field.value=pixCurrent.payload;$("pix-live").append(field);field.select();if(document.execCommand("copy")){field.remove();setText("pix-live-copy","Código copiado!");}}
         });
-        $("pix-live-paid").addEventListener("click",()=>pixRefresh("paid"));
+        $("pix-code-copy").addEventListener("click",async()=>{const v=$("pix-live-code");try{await navigator.clipboard.writeText(v.textContent);setText("pix-code-copy","Código copiado!");}catch{const range=document.createRange();range.selectNodeContents(v);const sel=getSelection();sel.removeAllRanges();sel.addRange(range);}});
+        $("pix-live-paid").addEventListener("click",()=>{if(confirm("Você realmente efetuou o PIX? Só informe o pagamento se transferiu o dinheiro. Avisos falsos repetidos podem resultar no bloqueio do seu IP."))pixRefresh("paid");});
         $("pix-live-retry").addEventListener("click",()=>{if(confirm("Confirma que NÃO pagou o QR anterior?"))pixRefresh("retry");});
         $("pix-live-finish").addEventListener("click",()=>{if(pixCurrent?.state==="expired"&&!confirm("Se já pagou, informe o pagamento antes de sair. Confirma que não pagou?"))return;pixReset();dialog.close();});
         $("pix-qr").addEventListener("click",()=>setPixStep("qr"));
@@ -1584,7 +1720,7 @@ module.exports = QRCode;
         $("pix-qr").setAttribute("aria-pressed",String(br&&brStep==="qr"));$("pix-proof").setAttribute("aria-pressed",String(proof));
         $("pix-ref-box").hidden=!proof;$("pix-reference").disabled=!proof;
         if(proof&&brReference&&!$("pix-reference").value)$("pix-reference").value=brReference;
-        setText("email-label",l.email);setText("confirm-label",l.confirm);setText("email-note",l.emailNote);
+        setText("email-label",l.email);setText("confirm-label",l.confirm);setText("email-note",needsPixEmail()?"Primeiro, confirme seu e-mail com o código de 6 dígitos que você receberá. Depois, solicite seu QR Code PIX. Assim que o pagamento for confirmado, seu código de acesso aparecerá na tela e também será enviado ao e-mail verificado.":l.emailNote);
         $("email").placeholder=br?"seu@email.com":"correo@ejemplo.com";$("confirm").placeholder=$("email").placeholder;
         $("extra-box").hidden=!price()?.allow_extra;
         setText("extra-label",l.extra+(price()?" ("+price().currency+")":""));
@@ -1593,7 +1729,7 @@ module.exports = QRCode;
         $("receipt").disabled=!needsReceipt;$("op").disabled=!needsReceipt;setText("receipt-label",l.receipt);setText("op-label",l.operation);
         $("total-box").hidden=!price();setText("total-label",l.total);
         setText("privacy",l.privacy);setText("consent",manual?l.acceptManual:recurring?l.acceptRecurring:l.acceptOnce);
-        $("accept").checked=false;setText("submit",proof?"Enviar comprovante":ar?"Enviar comprobante":manual?l.request:l.submit);updateTotal();clearMessage();
+        $("accept").checked=false;setText("submit",proof?"Enviar comprovante":ar?"Enviar comprobante":method==="pix_br"?"Solicitar QR Code PIX":l.submit);updateTotal();clearMessage();
         setText("captcha-retry",region==="br"?"Tentar novamente":"Reintentar verificación");
         if(!$("form").hidden)ensureCaptcha();
         if(config&&!available(method)&&region!=="latam")showMessage(l.unavailable);
@@ -1601,7 +1737,8 @@ module.exports = QRCode;
     }
     function updateTotal() {
         const p=price(),extra=extraAmount();setText("total",p&&Number.isSafeInteger(extra)?money(p.amount_minor+extra,p.currency):"—");
-        $("submit").disabled=busy||!captchaToken||!available(method)||!Number.isSafeInteger(extra);
+        $("submit").disabled=busy||!captchaToken||!available(method)||!Number.isSafeInteger(extra)||(needsPixEmail()&&!verifiedPixEmail());
+        updatePixEmail();
     }
     function clearMessage(){$("message").hidden=true;}
     function showMessage(message,error=false){$("message").hidden=false;$("message").dataset.error=String(error);setText("message",message);}
@@ -1675,11 +1812,14 @@ module.exports = QRCode;
     async function open(initial){
         if(!dialog)makeDialog();
         if(dialog.open)return;
+        const returned=preview?null:readOrder(new URL(location.href).searchParams.get("pri-order"));
+        if(returned){orderShow(returned);return;}
+        $("order-live").hidden=true;orderStop();
         const saved=preview?null:pixLoad();
         if(saved?.reference){pixOrder=saved;previousFocus=document.activeElement;dialog.showModal();pixShow();return;}
         pixStop();$("pix-live").hidden=true;for(const id of ["plan-label","plans","region-label","regions","details"])$(id).hidden=false;
         previousFocus=document.activeElement;product=initial;region="ar";method="mp";brStep="qr";brReference="";busy=false;done=false;requestId=crypto.randomUUID();signature="";
-        $("form").reset();$("result").hidden=true;$("result").replaceChildren();config=null;
+        pixEmail=null;$("form").reset();$("result").hidden=true;$("result").replaceChildren();config=null;
         if(preview){config=previewConfig;captchaToken="preview-only";dialog.showModal();render();return;}
         dialog.showModal();render();showMessage("Cargando métodos de pago…");
         try{
@@ -1777,7 +1917,8 @@ module.exports = QRCode;
     }
     async function submit(e,termsConfirmed=false){
         e?.preventDefault();if(busy||done||termsDeadline||!available(method))return;
-        if(termsConfirmed&&!$("form").reportValidity())return;const l=tr(),email=$("email").value.trim(),confirm=$("confirm").value.trim(),p=price(),extra=extraAmount();
+        if(termsConfirmed&&!$("form").reportValidity())return;const l=tr(),email=$("email").value.trim(),confirm=needsPixEmail()?email:$("confirm").value.trim(),p=price(),extra=extraAmount();
+        if(needsPixEmail()&&!verifiedPixEmail()){showMessage("Verifique seu e-mail antes de solicitar PIX.",true);return;}
         if(email.toLowerCase()!==confirm.toLowerCase()){showMessage(l.verifyMail,true);return;}
         if(!captchaToken){showMessage(l.verify,true);return;}
         const ar=method==="transfer_ar",manual=ar||method==="pix_br",pixProof=method==="pix_br"&&brStep==="receipt",needsReceipt=ar||pixProof,file=$("receipt").files[0];
@@ -1792,13 +1933,21 @@ module.exports = QRCode;
         freeze(true);showMessage(l.waiting);
         try{
             if(needsReceipt){body.transaction_reference=$("op").value.trim();body.receipt_type=file.type;if(!preview)body.receipt_base64=await toBase64(file);}
-            if(method==="pix_br"){body.pix_stage=brStep;body.pix_reference=pixProof?$("pix-reference").value.trim():"";
+            if(method==="pix_br"){if(needsPixEmail()){body.pix_email_id=pixEmail.id;body.pix_email_token=pixEmail.token;}body.pix_stage=brStep;body.pix_reference=pixProof?$("pix-reference").value.trim():"";
                 if(!pixProof){
                     const existing=pixLoad();
                     if(existing&&!existing.reference&&existing.product===product&&existing.email===email.toLowerCase()&&existing.amount_minor===p.amount_minor)requestId=existing.request_id;
                     pixOrder={token:existing?.request_id===requestId?existing.token:pixRandom(),product,email:email.toLowerCase(),request_id:requestId,amount_minor:p.amount_minor};
                     body.request_id=requestId;body.pix_live=true;body.pix_token=pixOrder.token;pixSave();
                 }
+            }
+            const canDisplay=!(method==="pix_br"&&!pixProof)&&!(pixProof&&body.pix_reference);
+            let record=null;
+            if(!preview&&canDisplay){
+                record=readOrder(body.request_id)||{request_id:body.request_id,token:pixRandom(),product,method,created:Date.now()};
+                body.checkout_token=record.token;
+                // A blocked storage must not disclose a token via URL. Payment can still use the email-only fallback.
+                try{saveOrder(record);}catch{record=null;delete body.checkout_token;}
             }
             let d;
             if(preview){
@@ -1807,10 +1956,18 @@ module.exports = QRCode;
             }else{
                 const r=await fetch(API+"/checkout/create",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
                 d=await r.json();
-                if(!r.ok||!d.ok)throw Error(region==="br"?"Não foi possível enviar a solicitação. Confira os dados e tente novamente.":(d.error||"No se pudo continuar."));
+                if(!r.ok||!d.ok)throw Error(region==="br"?(d.error||"Não foi possível enviar a solicitação. Confira os dados e tente novamente."):(d.error||"No se pudo continuar."));
             }
             if(manual&&method==="pix_br"&&!pixProof&&d.pix_live){
                 pixOrder.reference=d.reference;delete pixOrder.email;pixSave();pixShow();return;
+            }
+            if(record){
+                record.reference=d.reference||null;record.started=true;
+                try{saveOrder(record);}catch{}
+                if(manual){
+                    const u=new URL(location.href);u.searchParams.set("pri-order",record.request_id);history.replaceState(null,"",u.pathname+u.search+u.hash);
+                    orderShow(record);return;
+                }
             }
             if(manual){
                 done=true;$("form").hidden=true;clearMessage();const container=$("result");container.replaceChildren();
@@ -1829,6 +1986,26 @@ module.exports = QRCode;
         }catch(err){showMessage(err.message||l.missing,true);}
         finally{freeze(false);if(!done)resetCaptcha();else resetCaptcha(true);}
     }
+    function resumeReturnedOrder(){
+        if(preview)return;
+        const id=new URL(location.href).searchParams.get("pri-order");
+        if(!id)return;
+        const r=readOrder(id);
+        if(r){orderShow(r);return;}
+        if(!dialog)makeDialog();
+        orderAccess=null;done=true;dialog.dataset.product="vip";
+        for(const part of ["plan-label","plans","region-label","regions","details","pix-live"])$(part).hidden=true;
+        $("order-live").hidden=false;
+        setText("title","Estado de tu pago");
+        setText("sub","");
+        setText("order-ref","Pedido: "+id.replace(/[^a-z0-9-]/gi,"").slice(0,36));
+        setText("order-state","No se pudo recuperar la sesión de compra");
+        setText("order-info","Volvé a la pestaña o navegador donde comenzaste la compra, o revisá tu correo. No vuelvas a pagar.");
+        $("order-code").hidden=true;$("order-copy").hidden=true;$("order-finish").hidden=false;
+        setText("order-finish","Volver al catálogo");
+        if(!dialog.open)dialog.showModal();
+    }
+    if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",resumeReturnedOrder,{once:true});else resumeReturnedOrder();
     document.addEventListener("click",function(e){
         const button=e.target.closest("[data-pri-checkout]");
         if(!button)return;

@@ -61,6 +61,15 @@ const games = [
     // ================================
 
     {
+        title: "Gallagher mansion",
+        page: "gallagher-mansion.html",
+        cover: "gallagher-mansion.webp",
+        featured: false,
+        language: "Español/Portuguese",
+        pc: true,
+        android: true,
+    },
+    {
         title: "Lazy",
         page: "lazy.html",
         cover: "lazy.webp",
