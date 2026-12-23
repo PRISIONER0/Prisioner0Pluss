@@ -6,9 +6,9 @@
 const premiumGames = [
 
     {
-        title: "Homicipher V2.0.6",
-        page: "homicipher.html",
-        cover: "homicipher.webp",
+        title: "Homicifra V2.0.6",
+        page: "homicifra.html",
+        cover: "homicifra.webp",
 
         language: "Español/Portuguese/English",
 
@@ -16,9 +16,9 @@ const premiumGames = [
         android: true
     },
     {
-        title: "Error 143 (COMPLETO)",
-        page: "error143.html",
-        cover: "error143.webp",
+        title: "Error 413 (COMPLETO)",
+        page: "error413.html",
+        cover: "error413.webp",
 
         language: "Español/Portuguese/English",
 
