@@ -61,6 +61,15 @@ const games = [
     // ================================
 
     {
+        title: "Frost bite",
+        page: "frost-bite.html",
+        cover: "frost-bite.webp",
+        featured: false,
+        language: "Español/Portuguese",
+        pc: true,
+        android: true,
+    },
+    {
         title: "Gallagher mansion",
         page: "gallagher-mansion.html",
         cover: "gallagher-mansion.webp",
