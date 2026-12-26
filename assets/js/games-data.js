@@ -61,6 +61,15 @@ const games = [
     // ================================
 
     {
+        title: "Nightmares of the moon",
+        page: "nightmares-of-the-moon.html",
+        cover: "nightmares-of-the-moon.webp",
+        featured: false,
+        language: "Español/Portuguese",
+        pc: true,
+        android: true,
+    },
+    {
         title: "Frost bite",
         page: "frost-bite.html",
         cover: "frost-bite.webp",
