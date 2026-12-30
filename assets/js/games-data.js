@@ -61,6 +61,15 @@ const games = [
     // ================================
 
     {
+        title: "Cupids chatroom",
+        page: "cupids-chatroom.html",
+        cover: "cupids-chatroom.webp",
+        featured: false,
+        language: "Español/Portuguese",
+        pc: true,
+        android: false,
+    },
+    {
         title: "My femboy roommate",
         page: "my-femboy-roommate.html",
         cover: "my-femboy-roommate.webp",
